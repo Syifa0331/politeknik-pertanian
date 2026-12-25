@@ -82,35 +82,51 @@
     </section>
 
     {{-- 2. Sambutan Direktur --}}
-    <section class="border-b border-outline-variant bg-surface py-gutter-xl lg:py-section">
-        <div class="mx-auto grid max-w-7xl grid-cols-1 items-center gap-gutter-xl px-gutter-md lg:grid-cols-12 lg:px-page-margin">
-            <div class="lg:col-span-4">
-                <div class="overflow-hidden rounded-md border border-outline-variant bg-surface-container-lowest">
-                    <img src="{{ asset($director['image']) }}" alt="{{ $director['image_alt'] }}" class="h-80 w-full object-cover object-top" loading="lazy" width="896" height="1200">
+    @if (! empty($director))
+        <section class="border-b border-outline-variant bg-surface py-gutter-xl lg:py-section">
+            <div class="mx-auto grid max-w-7xl grid-cols-1 items-center gap-gutter-xl px-gutter-md lg:grid-cols-12 lg:px-page-margin">
+                <div class="lg:col-span-4">
+                    <div class="overflow-hidden rounded-md border border-outline-variant bg-surface-container-lowest">
+                        @if (! empty($director['image']))
+                            <img src="{{ asset($director['image']) }}" alt="{{ $director['image_alt'] }}" class="h-80 w-full object-cover object-top" loading="lazy" width="896" height="1200">
+                        @else
+                            <div class="flex h-80 w-full items-center justify-center bg-primary-container text-on-primary-container">
+                                <span class="material-symbols-outlined text-[64px]" aria-hidden="true">record_voice_over</span>
+                            </div>
+                        @endif
+                    </div>
                 </div>
-            </div>
 
-            <div class="flex flex-col gap-gutter-md lg:col-span-8">
-                <span class="font-label text-label-sm uppercase tracking-wider text-secondary">{{ $director['eyebrow'] }}</span>
+                <div class="flex flex-col gap-gutter-md lg:col-span-8">
+                    <span class="font-label text-label-sm uppercase tracking-wider text-secondary">{{ $director['eyebrow'] }}</span>
 
-                <h2 class="font-headline text-headline-lg-mobile text-primary text-balance lg:text-headline-lg">{{ $director['title'] }}</h2>
+                    <h2 class="font-headline text-headline-lg-mobile text-primary text-balance lg:text-headline-lg">{{ $director['title'] }}</h2>
 
-                <p class="font-body text-body-lg text-on-surface-variant text-pretty">{{ $director['quote'] }}</p>
-
-                <div class="flex flex-wrap items-center justify-between gap-gutter-md border-t border-outline-variant pt-gutter-md">
-                    <div>
-                        <p class="font-title text-title-md text-on-surface">{{ $director['name'] }}</p>
-                        <p class="font-body text-body-sm text-on-surface-variant">{{ $director['role'] }}</p>
+                    <div class="flex max-w-prose flex-col gap-gutter-sm font-body text-body-lg text-on-surface-variant text-pretty">
+                        @forelse (preg_split('/\R{2,}/', trim((string) $director['quote'])) ?: [] as $paragraph)
+                            @if (trim($paragraph) !== '')
+                                <p>{{ trim($paragraph) }}</p>
+                            @endif
+                        @empty
+                            <p>{{ $director['quote'] }}</p>
+                        @endforelse
                     </div>
 
-                    <a href="{{ route('profil') }}" class="inline-flex items-center gap-gutter-xs font-label text-label-lg text-primary hover:underline">
-                        <span>Selengkapnya tentang Visi &amp; Misi</span>
-                        <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
-                    </a>
+                    <div class="flex flex-wrap items-center justify-between gap-gutter-md border-t border-outline-variant pt-gutter-md">
+                        <div>
+                            <p class="font-title text-title-md text-on-surface">{{ $director['name'] }}</p>
+                            <p class="font-body text-body-sm text-on-surface-variant">{{ $director['role'] }}</p>
+                        </div>
+
+                        <a href="{{ route('profil') }}" class="inline-flex items-center gap-gutter-xs font-label text-label-lg text-primary hover:underline">
+                            <span>Selengkapnya tentang Visi &amp; Misi</span>
+                            <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+                        </a>
+                    </div>
                 </div>
             </div>
-        </div>
-    </section>
+        </section>
+    @endif
 
     {{-- 3. Berita & Pengumuman --}}
     <section class="border-b border-outline-variant bg-surface-container-low py-gutter-xl lg:py-section">
@@ -124,18 +140,22 @@
                     :bordered="true"
                 />
 
-                <div class="grid grid-cols-1 items-stretch gap-gutter-lg md:grid-cols-2">
-                    @foreach ($latestNews as $post)
-                        <x-public.news-card :post="$post" />
-                    @endforeach
-                </div>
+                @if (! empty($latestNews))
+                    <div class="grid grid-cols-1 items-stretch gap-gutter-lg md:grid-cols-2">
+                        @foreach ($latestNews as $post)
+                            <x-public.news-card :post="$post" />
+                        @endforeach
+                    </div>
+                @else
+                    <p class="rounded-md border border-dashed border-outline-variant bg-surface-container-lowest px-gutter-lg py-gutter-xl text-center font-body text-body-md text-on-surface-variant">Belum ada berita terbit.</p>
+                @endif
             </div>
 
             <aside class="flex flex-col gap-gutter-lg lg:col-span-4" aria-label="Pengumuman Resmi">
                 <x-public.section-heading eyebrow="Informasi Resmi" title="Pengumuman" size="md" :bordered="true" />
 
                 <div class="divide-y divide-outline-variant rounded-md border border-outline-variant bg-surface-container-lowest">
-                    @foreach ($announcements as $post)
+                    @forelse ($announcements as $post)
                         <a href="{{ route('berita.detail', $post['slug']) }}" class="flex flex-col gap-gutter-xs p-gutter-md transition-colors duration-150 hover:bg-surface-container-low">
                             <span class="flex items-center gap-gutter-xs">
                                 @if ($loop->first)
@@ -145,7 +165,9 @@
                             </span>
                             <span class="font-title text-title-md text-on-surface">{{ $post['title'] }}</span>
                         </a>
-                    @endforeach
+                    @empty
+                        <p class="p-gutter-md font-body text-body-sm text-on-surface-variant">Belum ada pengumuman terbit.</p>
+                    @endforelse
                 </div>
             </aside>
         </div>
@@ -161,11 +183,15 @@
                 :action-url="route('program-studi')"
             />
 
-            <div class="grid grid-cols-1 items-stretch gap-gutter-lg md:grid-cols-2 lg:grid-cols-4">
-                @foreach ($studyPrograms as $program)
-                    <x-public.program-card :program="$program" variant="compact" />
-                @endforeach
-            </div>
+            @if (! empty($studyPrograms))
+                <div class="grid grid-cols-1 items-stretch gap-gutter-lg md:grid-cols-2 lg:grid-cols-4">
+                    @foreach ($studyPrograms as $program)
+                        <x-public.program-card :program="$program" variant="compact" />
+                    @endforeach
+                </div>
+            @else
+                <p class="rounded-md border border-dashed border-outline-variant bg-surface-container-lowest px-gutter-lg py-gutter-xl text-center font-body text-body-md text-on-surface-variant">Belum ada program studi yang ditambahkan.</p>
+            @endif
         </div>
     </section>
 
@@ -179,11 +205,15 @@
 
                 <p class="font-body text-body-md text-on-surface-variant text-pretty">Mahasiswa berlatih langsung menggunakan fasilitas produksi aktif yang juga menyuplai produk segar bagi masyarakat sekitar kampus.</p>
 
-                <ul class="grid grid-cols-1 gap-gutter-md pt-gutter-xs sm:grid-cols-2">
-                    @foreach ($facilities as $facility)
-                        <x-public.facility-card :facility="$facility" variant="mini" />
-                    @endforeach
-                </ul>
+                @if (! empty($facilities))
+                    <ul class="grid grid-cols-1 gap-gutter-md pt-gutter-xs sm:grid-cols-2">
+                        @foreach ($facilities as $facility)
+                            <x-public.facility-card :facility="$facility" variant="mini" />
+                        @endforeach
+                    </ul>
+                @else
+                    <p class="rounded border border-dashed border-outline-variant bg-surface-container-lowest p-gutter-md font-body text-body-sm text-on-surface-variant">Belum ada data fasilitas.</p>
+                @endif
 
                 <div>
                     <a href="{{ route('fasilitas') }}" class="inline-flex items-center gap-gutter-xs font-label text-label-lg text-primary hover:underline">
@@ -195,7 +225,13 @@
 
             <div class="lg:col-span-6">
                 <div class="overflow-hidden rounded-md border border-outline-variant bg-surface-container-lowest">
-                    <img src="{{ asset('images/facility-greenhouse.jpg') }}" alt="Smart Greenhouse Politeknik Pertanian Nusantara" class="h-72 w-full object-cover lg:h-96" loading="lazy" width="1376" height="768">
+                    @if (! empty($facilities[0]['image']))
+                        <img src="{{ asset($facilities[0]['image']) }}" alt="{{ $facilities[0]['image_alt'] ?? $facilities[0]['name'] }}" class="h-72 w-full object-cover lg:h-96" loading="lazy" width="1376" height="768">
+                    @else
+                        <div class="flex h-72 w-full items-center justify-center bg-primary-container text-on-primary-container lg:h-96">
+                            <span class="material-symbols-outlined text-[64px]" aria-hidden="true">warehouse</span>
+                        </div>
+                    @endif
                 </div>
             </div>
         </div>
@@ -212,11 +248,15 @@
                 action-style="button"
             />
 
-            <div class="grid grid-cols-1 items-stretch gap-gutter-lg sm:grid-cols-2 lg:grid-cols-4">
-                @foreach ($featuredProducts as $product)
-                    <x-public.product-card :product="$product" :compact="true" />
-                @endforeach
-            </div>
+            @if (! empty($featuredProducts))
+                <div class="grid grid-cols-1 items-stretch gap-gutter-lg sm:grid-cols-2 lg:grid-cols-4">
+                    @foreach ($featuredProducts as $product)
+                        <x-public.product-card :product="$product" :compact="true" />
+                    @endforeach
+                </div>
+            @else
+                <p class="rounded-md border border-dashed border-outline-variant bg-surface-container-lowest px-gutter-lg py-gutter-xl text-center font-body text-body-md text-on-surface-variant">Belum ada produk unggulan yang terbit.</p>
+            @endif
         </div>
     </section>
 
@@ -229,17 +269,21 @@
                 align="center"
             />
 
-            <div class="grid grid-cols-1 items-stretch gap-gutter-lg md:grid-cols-3">
-                @foreach ($testimonials as $testimonial)
-                    <blockquote class="flex h-full flex-col justify-between gap-gutter-md rounded-md border border-outline-variant bg-surface-container-lowest p-gutter-lg">
-                        <p class="font-body text-body-md text-on-surface text-pretty">{{ $testimonial['quote'] }}</p>
-                        <footer>
-                            <p class="font-title text-title-md text-on-surface">{{ $testimonial['name'] }}</p>
-                            <p class="font-body text-body-sm text-on-surface-variant">{{ $testimonial['role'] }}</p>
-                        </footer>
-                    </blockquote>
-                @endforeach
-            </div>
+            @if (! empty($testimonials))
+                <div class="grid grid-cols-1 items-stretch gap-gutter-lg md:grid-cols-3">
+                    @foreach ($testimonials as $testimonial)
+                        <blockquote class="flex h-full flex-col justify-between gap-gutter-md rounded-md border border-outline-variant bg-surface-container-lowest p-gutter-lg">
+                            <p class="font-body text-body-md text-on-surface text-pretty">{{ $testimonial['quote'] }}</p>
+                            <footer>
+                                <p class="font-title text-title-md text-on-surface">{{ $testimonial['name'] }}</p>
+                                <p class="font-body text-body-sm text-on-surface-variant">{{ $testimonial['role'] }}</p>
+                            </footer>
+                        </blockquote>
+                    @endforeach
+                </div>
+            @else
+                <p class="rounded-md border border-dashed border-outline-variant bg-surface-container-lowest px-gutter-lg py-gutter-xl text-center font-body text-body-md text-on-surface-variant">Belum ada testimoni yang ditambahkan.</p>
+            @endif
         </div>
     </section>
 @endsection

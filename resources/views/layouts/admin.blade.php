@@ -23,7 +23,7 @@
 
     <div x-data="{ sidebarOpen: false }" @keydown.escape.window="sidebarOpen = false" class="min-h-screen">
         {{-- Sidebar desktop --}}
-        <aside class="fixed inset-y-0 left-0 z-30 hidden w-72 flex-col bg-nav-surface text-on-nav-surface lg:flex">
+        <aside class="fixed inset-y-0 left-0 z-30 hidden w-72 flex-col overflow-y-auto bg-nav-surface text-on-nav-surface lg:flex">
             @include('admin.partials.sidebar')
         </aside>
 
@@ -84,6 +84,13 @@
                         <div class="flex items-start gap-gutter-sm rounded border border-success/30 bg-success-container px-gutter-md py-gutter-sm text-on-success-container" role="status">
                             <span class="material-symbols-outlined mt-0.5 text-title-md text-success" aria-hidden="true">check_circle</span>
                             <p class="font-body text-body-sm">{{ session('status') }}</p>
+                        </div>
+                    @endif
+
+                    @if (session('error'))
+                        <div class="flex items-start gap-gutter-sm rounded border border-error/30 bg-error-container px-gutter-md py-gutter-sm text-on-error-container" role="alert">
+                            <span class="material-symbols-outlined mt-0.5 text-title-md text-error" aria-hidden="true">error</span>
+                            <p class="font-body text-body-sm">{{ session('error') }}</p>
                         </div>
                     @endif
 

@@ -7,21 +7,121 @@
         ->map(fn (string $word): string => mb_strtoupper(mb_substr($word, 0, 1)))
         ->implode('') ?: 'A';
 
-    $mainNav = [
+    $postParam = request()->route('post');
+    $currentPostType = $postParam instanceof \App\Models\Post
+        ? $postParam->type->value
+        : (string) request()->query('type', 'berita');
+
+    $isAdmin = (bool) $sidebarUser?->isAdmin();
+
+    $navGroups = [
         [
-            'label' => 'Dashboard',
-            'icon' => 'dashboard',
-            'url' => route('admin.dashboard'),
-            'active' => request()->routeIs('admin.dashboard'),
+            'title' => 'Menu Utama',
+            'items' => [
+                [
+                    'label' => 'Dashboard',
+                    'icon' => 'dashboard',
+                    'url' => route('admin.dashboard'),
+                    'active' => request()->routeIs('admin.dashboard'),
+                ],
+            ],
+        ],
+        [
+            'title' => 'Editorial',
+            'items' => [
+                [
+                    'label' => 'Berita',
+                    'icon' => 'newspaper',
+                    'url' => route('admin.posts.index', ['type' => 'berita']),
+                    'active' => request()->routeIs('admin.posts.*') && $currentPostType !== 'pengumuman',
+                ],
+                [
+                    'label' => 'Pengumuman',
+                    'icon' => 'campaign',
+                    'url' => route('admin.posts.index', ['type' => 'pengumuman']),
+                    'active' => request()->routeIs('admin.posts.*') && $currentPostType === 'pengumuman',
+                ],
+            ],
         ],
     ];
 
-    if ($sidebarUser?->isAdmin()) {
-        $mainNav[] = [
-            'label' => 'Manajemen Pengguna',
-            'icon' => 'manage_accounts',
-            'url' => route('admin.users.index'),
-            'active' => request()->routeIs('admin.users.*'),
+    if ($isAdmin) {
+        $navGroups[] = [
+            'title' => 'Konten Institusi',
+            'items' => [
+                [
+                    'label' => 'Hero Slide',
+                    'icon' => 'view_carousel',
+                    'url' => route('admin.hero-slides.index'),
+                    'active' => request()->routeIs('admin.hero-slides.*'),
+                ],
+                [
+                    'label' => 'Sambutan Direktur',
+                    'icon' => 'record_voice_over',
+                    'url' => route('admin.sambutan.edit'),
+                    'active' => request()->routeIs('admin.sambutan.*'),
+                ],
+                [
+                    'label' => 'Visi & Misi',
+                    'icon' => 'flag',
+                    'url' => route('admin.visi-misi.edit'),
+                    'active' => request()->routeIs('admin.visi-misi.*'),
+                ],
+                [
+                    'label' => 'Halaman',
+                    'icon' => 'description',
+                    'url' => route('admin.pages.index'),
+                    'active' => request()->routeIs('admin.pages.*'),
+                ],
+                [
+                    'label' => 'Program Studi',
+                    'icon' => 'school',
+                    'url' => route('admin.study-programs.index'),
+                    'active' => request()->routeIs('admin.study-programs.*'),
+                ],
+                [
+                    'label' => 'Fasilitas',
+                    'icon' => 'warehouse',
+                    'url' => route('admin.facilities.index'),
+                    'active' => request()->routeIs('admin.facilities.*'),
+                ],
+                [
+                    'label' => 'Testimoni',
+                    'icon' => 'format_quote',
+                    'url' => route('admin.testimonials.index'),
+                    'active' => request()->routeIs('admin.testimonials.*'),
+                ],
+                [
+                    'label' => 'Tautan Situs',
+                    'icon' => 'link',
+                    'url' => route('admin.site-links.index'),
+                    'active' => request()->routeIs('admin.site-links.*'),
+                ],
+            ],
+        ];
+
+        $navGroups[] = [
+            'title' => 'Unit Usaha',
+            'items' => [
+                [
+                    'label' => 'Produk',
+                    'icon' => 'inventory_2',
+                    'url' => route('admin.products.index'),
+                    'active' => request()->routeIs('admin.products.*'),
+                ],
+            ],
+        ];
+
+        $navGroups[] = [
+            'title' => 'Administrasi',
+            'items' => [
+                [
+                    'label' => 'Manajemen Pengguna',
+                    'icon' => 'manage_accounts',
+                    'url' => route('admin.users.index'),
+                    'active' => request()->routeIs('admin.users.*'),
+                ],
+            ],
         ];
     }
 @endphp
@@ -39,24 +139,26 @@
         </a>
 
         <nav class="flex flex-col gap-gutter-xs" aria-label="Navigasi Admin">
-            <p class="px-3 pb-1 font-label text-label-sm uppercase tracking-[0.16em] text-on-primary/55">Menu Utama</p>
+            @foreach ($navGroups as $group)
+                <p class="px-3 pb-1 font-label text-label-sm uppercase tracking-[0.16em] text-on-primary/55 {{ $loop->first ? '' : 'pt-gutter-md' }}">{{ $group['title'] }}</p>
 
-            @foreach ($mainNav as $item)
-                <a
-                    href="{{ $item['url'] }}"
-                    class="flex items-center gap-gutter-sm rounded px-3 py-2.5 font-label text-label-lg transition-colors duration-150 {{ $item['active'] ? 'bg-accent text-on-accent' : 'text-on-nav-surface/85 hover:bg-on-nav-surface/10 hover:text-on-primary' }}"
-                    @if ($item['active']) aria-current="page" @endif
-                >
-                    <span class="material-symbols-outlined text-title-md" aria-hidden="true">{{ $item['icon'] }}</span>
-                    <span>{{ $item['label'] }}</span>
-                </a>
+                @foreach ($group['items'] as $item)
+                    <a
+                        href="{{ $item['url'] }}"
+                        class="flex items-center gap-gutter-sm rounded px-3 py-2 font-label text-label-lg transition-colors duration-150 {{ $item['active'] ? 'bg-accent text-on-accent' : 'text-on-nav-surface/85 hover:bg-on-nav-surface/10 hover:text-on-primary' }}"
+                        @if ($item['active']) aria-current="page" @endif
+                    >
+                        <span class="material-symbols-outlined text-title-md" aria-hidden="true">{{ $item['icon'] }}</span>
+                        <span>{{ $item['label'] }}</span>
+                    </a>
+                @endforeach
             @endforeach
 
             <p class="px-3 pb-1 pt-gutter-md font-label text-label-sm uppercase tracking-[0.16em] text-on-primary/55">Tautan Cepat</p>
 
             <a
                 href="{{ route('beranda') }}"
-                class="flex items-center gap-gutter-sm rounded px-3 py-2.5 font-label text-label-lg text-on-nav-surface/85 transition-colors duration-150 hover:bg-on-nav-surface/10 hover:text-on-primary"
+                class="flex items-center gap-gutter-sm rounded px-3 py-2 font-label text-label-lg text-on-nav-surface/85 transition-colors duration-150 hover:bg-on-nav-surface/10 hover:text-on-primary"
             >
                 <span class="material-symbols-outlined text-title-md" aria-hidden="true">public</span>
                 <span>Lihat Situs Publik</span>

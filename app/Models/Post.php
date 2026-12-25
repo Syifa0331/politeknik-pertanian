@@ -3,8 +3,10 @@
 namespace App\Models;
 
 use App\Enums\PostType;
+use App\Models\Concerns\HasImageUrl;
 use App\Models\Concerns\HasUniqueSlug;
 use Database\Factories\PostFactory;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -13,7 +15,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class Post extends Model
 {
     /** @use HasFactory<PostFactory> */
-    use HasFactory, HasUniqueSlug;
+    use HasFactory, HasImageUrl, HasUniqueSlug;
 
     /**
      * @var list<string>
@@ -74,6 +76,35 @@ class Post extends Model
     public function scopeLatestPublished(Builder $query): Builder
     {
         return $query->orderByDesc('published_at')->orderByDesc('id');
+    }
+
+    /**
+     * Postingan yang sudah terbit (punya tanggal publikasi dan tidak dijadwalkan di masa depan).
+     */
+    public function scopePublished(Builder $query): Builder
+    {
+        return $query
+            ->whereNotNull('published_at')
+            ->whereDate('published_at', '<=', now()->toDateString());
+    }
+
+    public function isPublished(): bool
+    {
+        return $this->published_at !== null && $this->published_at->lte(today());
+    }
+
+    public function isScheduled(): bool
+    {
+        return $this->published_at !== null && $this->published_at->gt(today());
+    }
+
+    public function statusLabel(): string
+    {
+        if ($this->published_at === null) {
+            return 'Draf';
+        }
+
+        return $this->isScheduled() ? 'Terjadwal' : 'Terbit';
     }
 
     /**

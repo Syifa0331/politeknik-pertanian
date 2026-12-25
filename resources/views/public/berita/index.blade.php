@@ -81,7 +81,13 @@
         <section id="detail-berita" class="scroll-mt-28 lg:col-span-7" aria-label="Detail Berita">
             @if ($selectedPost)
                 <article class="flex flex-col self-start overflow-hidden rounded-md border border-outline-variant bg-surface-container-lowest">
-                    <img src="{{ asset($selectedPost['image']) }}" alt="{{ $selectedPost['image_alt'] ?? $selectedPost['title'] }}" class="h-64 w-full border-b border-outline-variant object-cover sm:h-80">
+                    @if (! empty($selectedPost['image']))
+                        <img src="{{ asset($selectedPost['image']) }}" alt="{{ $selectedPost['image_alt'] ?? $selectedPost['title'] }}" class="h-64 w-full border-b border-outline-variant object-cover sm:h-80">
+                    @else
+                        <div class="flex h-48 w-full items-center justify-center border-b border-outline-variant bg-primary-container text-on-primary-container">
+                            <span class="material-symbols-outlined text-[56px]" aria-hidden="true">newspaper</span>
+                        </div>
+                    @endif
 
                     <div class="flex flex-col gap-gutter-md p-gutter-lg lg:p-gutter-xl">
                         <div class="flex flex-wrap items-center gap-gutter-sm">

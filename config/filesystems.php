@@ -17,6 +17,19 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Disk Unggahan Gambar Admin
+    |--------------------------------------------------------------------------
+    |
+    | Disk yang dipakai untuk menyimpan gambar yang diunggah melalui panel
+    | admin (hero slider, berita, halaman, fasilitas, produk). Ubah lewat
+    | UPLOAD_DISK di .env, misalnya ke disk Supabase Storage saat online.
+    |
+    */
+
+    'upload_disk' => env('UPLOAD_DISK', 'public'),
+
+    /*
+    |--------------------------------------------------------------------------
     | Filesystem Disks
     |--------------------------------------------------------------------------
     |

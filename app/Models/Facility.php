@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasImageUrl;
 use App\Models\Concerns\HasUniqueSlug;
 use Database\Factories\FacilityFactory;
 use Illuminate\Database\Eloquent\Builder;
@@ -11,7 +12,7 @@ use Illuminate\Database\Eloquent\Model;
 class Facility extends Model
 {
     /** @use HasFactory<FacilityFactory> */
-    use HasFactory, HasUniqueSlug;
+    use HasFactory, HasImageUrl, HasUniqueSlug;
 
     /**
      * @var list<string>

@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\ProductAvailability;
 use App\Enums\ProductCategory;
+use App\Models\Concerns\HasImageUrl;
 use App\Models\Concerns\HasUniqueSlug;
 use Database\Factories\ProductFactory;
 use Illuminate\Database\Eloquent\Builder;
@@ -14,7 +15,7 @@ use Illuminate\Database\Eloquent\Model;
 class Product extends Model
 {
     /** @use HasFactory<ProductFactory> */
-    use HasFactory, HasUniqueSlug;
+    use HasFactory, HasImageUrl, HasUniqueSlug;
 
     /**
      * @var list<string>
