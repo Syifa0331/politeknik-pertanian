@@ -27,7 +27,10 @@ class SiteLinkSeeder extends Seeder
             foreach ($labels as $index => $label) {
                 SiteLink::query()->updateOrCreate(
                     ['group_name' => $groupName, 'label' => $label],
-                    ['url' => '#', 'sort_order' => $index]
+                    [
+                        'url' => $label === 'Login Admin Portal' ? '/admin/login' : '#',
+                        'sort_order' => $index,
+                    ]
                 );
             }
         }

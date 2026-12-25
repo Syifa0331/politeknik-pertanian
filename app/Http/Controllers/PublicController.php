@@ -240,7 +240,7 @@ class PublicController extends Controller
             'links' => [
                 'siakad' => '#sistem-informasi',
                 'pmb' => '#sistem-informasi',
-                'admin' => '#',
+                'admin' => route('admin.login'),
             ],
             'footer_groups' => [
                 [
@@ -268,7 +268,7 @@ class PublicController extends Controller
                     'links' => [
                         ['label' => 'Jurnal Ilmiah Agro-Nusantara', 'url' => '#'],
                         ['label' => 'Sistem Informasi Unit Usaha (TEFA)', 'url' => '#'],
-                        ['label' => 'Login Admin Portal', 'url' => '#'],
+                        ['label' => 'Login Admin Portal', 'url' => route('admin.login')],
                     ],
                 ],
             ],

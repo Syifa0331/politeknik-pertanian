@@ -27,6 +27,8 @@
         <env name="ADMIN_NAME" value="Administrator Test"/>
         <env name="ADMIN_EMAIL" value="admin@example.test"/>
         <env name="ADMIN_PASSWORD" value="password"/>
+        <env name="EDITOR_EMAIL" value="editor@example.test"/>
+        <env name="EDITOR_PASSWORD" value="password"/>
         <env name="MAIL_MAILER" value="array"/>
         <env name="PULSE_ENABLED" value="false"/>
         <env name="QUEUE_CONNECTION" value="sync"/>
