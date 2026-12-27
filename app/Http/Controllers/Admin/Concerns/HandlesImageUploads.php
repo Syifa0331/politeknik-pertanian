@@ -9,7 +9,7 @@ use Illuminate\Http\UploadedFile;
 
 /**
  * Menyimpan / mengganti / menghapus gambar unggahan admin lewat Storage
- * dengan disk dari konfigurasi (config('filesystems.upload_disk')).
+ * dengan disk default dari konfigurasi (config('filesystems.default')).
  */
 trait HandlesImageUploads
 {

@@ -2,7 +2,7 @@
 
 <article {{ $attributes->merge(['class' => 'flex h-full flex-col justify-between overflow-hidden rounded-md border border-outline-variant bg-surface-container-lowest']) }}>
     @if (! empty($product['image']))
-        <img src="{{ asset($product['image']) }}" alt="{{ $product['image_alt'] ?? $product['name'] }}" class="{{ $compact ? 'h-44' : 'h-48' }} w-full border-b border-outline-variant object-cover" loading="lazy">
+        <img src="{{ $product['image'] }}" alt="{{ $product['image_alt'] ?? $product['name'] }}" class="{{ $compact ? 'h-44' : 'h-48' }} w-full border-b border-outline-variant object-cover" loading="lazy">
     @else
         <div class="flex h-48 items-center justify-center border-b border-outline-variant bg-surface-container text-on-surface-variant">
             <span class="material-symbols-outlined text-[48px]" aria-hidden="true">inventory_2</span>

@@ -5,10 +5,13 @@ namespace Tests\Feature;
 use App\Models\Post;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Storage;
+use Tests\Concerns\CreatesFakeImageUploads;
 use Tests\TestCase;
 
 class PostManagementTest extends TestCase
 {
+    use CreatesFakeImageUploads;
     use RefreshDatabase;
 
     public function test_editor_dapat_membuat_berita_terbit_yang_tampil_di_publik(): void
@@ -181,5 +184,90 @@ class PostManagementTest extends TestCase
             ->assertOk()
             ->assertSee('Pengumuman Beasiswa Prestasi')
             ->assertDontSee('Riset Hidroponik Tropis Mahasiswa');
+    }
+
+    public function test_form_tambah_dan_ubah_berita_memakai_enctype_multipart_dan_input_gambar(): void
+    {
+        $editor = User::factory()->editor()->create();
+        $post = Post::factory()->berita()->create();
+
+        $this->actingAs($editor)
+            ->get('/admin/posts/create?type=berita')
+            ->assertOk()
+            ->assertSee('Form Tambah Berita')
+            ->assertSee('enctype="multipart/form-data"', false)
+            ->assertSee('type="file"', false)
+            ->assertSee('name="image"', false);
+
+        $this->actingAs($editor)
+            ->get(route('admin.posts.edit', $post))
+            ->assertOk()
+            ->assertSee('Form Edit Berita')
+            ->assertSee('enctype="multipart/form-data"', false)
+            ->assertSee('type="file"', false)
+            ->assertSee('name="image"', false);
+    }
+
+    public function test_gambar_berita_disimpan_ke_disk_default_dan_tampil_dengan_storage_url(): void
+    {
+        Storage::fake('s3');
+        config(['filesystems.default' => 's3']);
+
+        $editor = User::factory()->editor()->create();
+
+        $this->actingAs($editor)->post('/admin/posts', [
+            'type' => 'berita',
+            'title' => 'Berita Dengan Gambar Unggahan',
+            'category' => 'Akademik',
+            'excerpt' => 'Ringkasan berita bergambar.',
+            'body' => 'Isi berita bergambar untuk pengujian unggahan.',
+            'published_at' => today()->toDateString(),
+            'status' => 'terbit',
+            'image' => $this->fakeImageUpload('berita.png'),
+            'image_alt' => 'Foto kegiatan kampus',
+        ])->assertRedirect(route('admin.posts.index', ['type' => 'berita']))
+            ->assertSessionHas('status', 'Berita berhasil disimpan.');
+
+        $post = Post::query()->where('title', 'Berita Dengan Gambar Unggahan')->firstOrFail();
+
+        $this->assertContains('image', $post->getFillable());
+        $this->assertStringStartsWith('posts/', $post->image);
+        Storage::disk('s3')->assertExists($post->image);
+        $this->assertDatabaseHas('posts', ['id' => $post->id, 'image' => $post->image]);
+        $this->assertSame(Storage::url($post->image), $post->image_url);
+
+        $this->get('/berita/'.$post->slug)
+            ->assertOk()
+            ->assertSee('src="'.$post->image_url.'"', false)
+            ->assertSee('alt="Foto kegiatan kampus"', false);
+
+        // Ganti gambar lewat form ubah: berkas baru masuk disk default dan berkas lama dihapus.
+        $oldImage = $post->image;
+
+        $this->actingAs($editor)->put(route('admin.posts.update', $post), [
+            'type' => 'berita',
+            'title' => 'Berita Dengan Gambar Unggahan',
+            'category' => 'Akademik',
+            'excerpt' => 'Ringkasan berita bergambar.',
+            'body' => 'Isi berita bergambar untuk pengujian unggahan.',
+            'published_at' => today()->toDateString(),
+            'status' => 'terbit',
+            'image' => $this->fakeImageUpload('berita-baru.png'),
+            'image_alt' => 'Foto kegiatan kampus terbaru',
+        ])->assertRedirect(route('admin.posts.index', ['type' => 'berita']))
+            ->assertSessionHas('status', 'Postingan berhasil diperbarui.');
+
+        $post->refresh();
+        $this->assertNotSame($oldImage, $post->image);
+        Storage::disk('s3')->assertMissing($oldImage);
+        Storage::disk('s3')->assertExists($post->image);
+        $this->assertSame(Storage::url($post->image), $post->image_url);
+
+        // Hapus berita: berkas gambar ikut terhapus dari disk default.
+        $currentImage = $post->image;
+        $this->actingAs($editor)->delete(route('admin.posts.destroy', $post))
+            ->assertRedirect(route('admin.posts.index', ['type' => 'berita']));
+        $this->assertDatabaseMissing('posts', ['id' => $post->id]);
+        Storage::disk('s3')->assertMissing($currentImage);
     }
 }

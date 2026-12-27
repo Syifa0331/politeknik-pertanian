@@ -60,7 +60,7 @@
                 <div class="relative h-64 w-full overflow-hidden rounded-md border border-on-primary/20 bg-inverse-surface sm:h-80 lg:h-96">
                     @foreach ($heroSlides as $index => $slide)
                         <img
-                            src="{{ asset($slide['image']) }}"
+                            src="{{ $slide['image'] }}"
                             alt="{{ $slide['image_alt'] }}"
                             x-show="current === {{ $index }}"
                             @if ($index > 0) x-cloak @endif
@@ -88,7 +88,7 @@
                 <div class="lg:col-span-4">
                     <div class="overflow-hidden rounded-md border border-outline-variant bg-surface-container-lowest">
                         @if (! empty($director['image']))
-                            <img src="{{ asset($director['image']) }}" alt="{{ $director['image_alt'] }}" class="h-80 w-full object-cover object-top" loading="lazy" width="896" height="1200">
+                            <img src="{{ $director['image'] }}" alt="{{ $director['image_alt'] }}" class="h-80 w-full object-cover object-top" loading="lazy" width="896" height="1200">
                         @else
                             <div class="flex h-80 w-full items-center justify-center bg-primary-container text-on-primary-container">
                                 <span class="material-symbols-outlined text-[64px]" aria-hidden="true">record_voice_over</span>
@@ -226,7 +226,7 @@
             <div class="lg:col-span-6">
                 <div class="overflow-hidden rounded-md border border-outline-variant bg-surface-container-lowest">
                     @if (! empty($facilities[0]['image']))
-                        <img src="{{ asset($facilities[0]['image']) }}" alt="{{ $facilities[0]['image_alt'] ?? $facilities[0]['name'] }}" class="h-72 w-full object-cover lg:h-96" loading="lazy" width="1376" height="768">
+                        <img src="{{ $facilities[0]['image'] }}" alt="{{ $facilities[0]['image_alt'] ?? $facilities[0]['name'] }}" class="h-72 w-full object-cover lg:h-96" loading="lazy" width="1376" height="768">
                     @else
                         <div class="flex h-72 w-full items-center justify-center bg-primary-container text-on-primary-container lg:h-96">
                             <span class="material-symbols-outlined text-[64px]" aria-hidden="true">warehouse</span>

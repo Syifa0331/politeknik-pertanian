@@ -7,14 +7,14 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 /**
- * Penyimpanan gambar unggahan admin melalui Storage dengan disk dari konfigurasi
- * (config('filesystems.upload_disk')), bukan path tetap.
+ * Penyimpanan gambar unggahan admin melalui Storage dengan disk default dari konfigurasi
+ * (config('filesystems.default')), bukan disk yang ditulis tetap.
  */
 class ImageStore
 {
     public static function disk(): string
     {
-        return (string) config('filesystems.upload_disk', 'public');
+        return (string) config('filesystems.default');
     }
 
     public static function store(UploadedFile $file, string $directory): string
@@ -61,6 +61,6 @@ class ImageStore
             return asset($path);
         }
 
-        return Storage::disk(self::disk())->url($path);
+        return Storage::url($path);
     }
 }

@@ -11,7 +11,7 @@
 @elseif ($variant === 'photo')
     <article class="flex h-full flex-col overflow-hidden rounded-md border border-outline-variant bg-surface-container-lowest">
         @if (! empty($facility['image']))
-            <img src="{{ asset($facility['image']) }}" alt="{{ $facility['image_alt'] ?? $facility['name'] }}" class="h-48 w-full border-b border-outline-variant object-cover" loading="lazy">
+            <img src="{{ $facility['image'] }}" alt="{{ $facility['image_alt'] ?? $facility['name'] }}" class="h-48 w-full border-b border-outline-variant object-cover" loading="lazy">
         @else
             <div class="flex h-48 items-center justify-center border-b border-outline-variant bg-primary-container text-on-primary-container">
                 <span class="material-symbols-outlined text-[48px]" aria-hidden="true">{{ $facility['icon'] }}</span>
@@ -26,7 +26,7 @@
 @else
     <article class="flex h-full flex-col overflow-hidden rounded-md border border-outline-variant bg-surface-container-lowest">
         @if (! empty($facility['image']))
-            <img src="{{ asset($facility['image']) }}" alt="{{ $facility['image_alt'] ?? $facility['name'] }}" class="h-48 w-full border-b border-outline-variant object-cover" loading="lazy">
+            <img src="{{ $facility['image'] }}" alt="{{ $facility['image_alt'] ?? $facility['name'] }}" class="h-48 w-full border-b border-outline-variant object-cover" loading="lazy">
         @else
             <div class="flex h-48 items-center justify-center border-b border-outline-variant bg-primary-container text-on-primary-container">
                 <span class="material-symbols-outlined text-[56px]" aria-hidden="true">{{ $facility['icon'] }}</span>

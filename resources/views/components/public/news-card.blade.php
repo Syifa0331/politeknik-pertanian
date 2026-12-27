@@ -2,7 +2,7 @@
 
 <article {{ $attributes->merge(['class' => 'flex h-full flex-col overflow-hidden rounded-md border border-outline-variant bg-surface-container-lowest']) }}>
     @if (! empty($post['image']))
-        <img src="{{ asset($post['image']) }}" alt="{{ $post['image_alt'] ?? $post['title'] }}" class="h-44 w-full border-b border-outline-variant object-cover" loading="lazy">
+        <img src="{{ $post['image'] }}" alt="{{ $post['image_alt'] ?? $post['title'] }}" class="h-44 w-full border-b border-outline-variant object-cover" loading="lazy">
     @endif
 
     <div class="flex flex-1 flex-col justify-between gap-gutter-sm p-gutter-lg">

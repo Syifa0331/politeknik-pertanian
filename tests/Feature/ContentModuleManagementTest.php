@@ -25,8 +25,8 @@ class ContentModuleManagementTest extends TestCase
     {
         parent::setUp();
 
+        config(['filesystems.default' => 'public']);
         Storage::fake('public');
-        config(['filesystems.upload_disk' => 'public']);
 
         $this->admin = User::factory()->admin()->create();
 

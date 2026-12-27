@@ -7,7 +7,8 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * Accessor image_url dan pembersihan berkas unggahan saat model dihapus.
+ * Accessor image_url (memakai Storage::url untuk berkas unggahan) dan
+ * pembersihan berkas unggahan saat model dihapus.
  */
 trait HasImageUrl
 {

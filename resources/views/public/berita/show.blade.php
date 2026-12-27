@@ -15,7 +15,7 @@
 
         <article class="overflow-hidden rounded-md border border-outline-variant bg-surface-container-lowest">
             @if (! empty($post['image']))
-                <img src="{{ asset($post['image']) }}" alt="{{ $post['image_alt'] ?? $post['title'] }}" class="h-64 w-full border-b border-outline-variant object-cover sm:h-80 lg:h-96">
+                <img src="{{ $post['image'] }}" alt="{{ $post['image_alt'] ?? $post['title'] }}" class="h-64 w-full border-b border-outline-variant object-cover sm:h-80 lg:h-96">
             @else
                 <div class="flex h-48 w-full items-center justify-center border-b border-outline-variant bg-primary-container text-on-primary-container lg:h-64">
                     <span class="material-symbols-outlined text-[56px]" aria-hidden="true">newspaper</span>

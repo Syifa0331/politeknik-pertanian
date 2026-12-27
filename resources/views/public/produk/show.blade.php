@@ -18,7 +18,7 @@
             <div class="lg:col-span-6">
                 <div class="overflow-hidden rounded-md border border-outline-variant bg-surface-container-lowest">
                     @if (! empty($product['image']))
-                        <img src="{{ asset($product['image']) }}" alt="{{ $product['image_alt'] ?? $product['name'] }}" class="h-72 w-full object-cover sm:h-96 lg:h-[460px]">
+                        <img src="{{ $product['image'] }}" alt="{{ $product['image_alt'] ?? $product['name'] }}" class="h-72 w-full object-cover sm:h-96 lg:h-[460px]">
                     @else
                         <div class="flex h-72 w-full items-center justify-center bg-surface-container text-on-surface-variant sm:h-96 lg:h-[460px]">
                             <span class="material-symbols-outlined text-[64px]" aria-hidden="true">inventory_2</span>

@@ -20,8 +20,8 @@ class ProductManagementTest extends TestCase
     {
         parent::setUp();
 
+        config(['filesystems.default' => 'public']);
         Storage::fake('public');
-        config(['filesystems.upload_disk' => 'public']);
 
         $this->admin = User::factory()->admin()->create();
     }
@@ -92,7 +92,7 @@ class ProductManagementTest extends TestCase
     public function test_unggahan_gambar_disimpan_pada_disk_yang_diatur_di_konfigurasi(): void
     {
         Storage::fake('uploads_alt');
-        config(['filesystems.upload_disk' => 'uploads_alt']);
+        config(['filesystems.default' => 'uploads_alt']);
 
         $this->actingAs($this->admin)->post('/admin/products', $this->payload([
             'image' => $this->fakeImageUpload('madu.png'),
@@ -103,6 +103,7 @@ class ProductManagementTest extends TestCase
         $this->assertStringStartsWith('products/', $product->image);
         Storage::disk('uploads_alt')->assertExists($product->image);
         Storage::disk('public')->assertMissing($product->image);
+        $this->assertSame(Storage::url($product->image), $product->image_url);
         $this->assertSame(Storage::disk('uploads_alt')->url($product->image), $product->image_url);
     }
 

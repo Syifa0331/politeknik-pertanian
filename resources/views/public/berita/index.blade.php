@@ -82,7 +82,7 @@
             @if ($selectedPost)
                 <article class="flex flex-col self-start overflow-hidden rounded-md border border-outline-variant bg-surface-container-lowest">
                     @if (! empty($selectedPost['image']))
-                        <img src="{{ asset($selectedPost['image']) }}" alt="{{ $selectedPost['image_alt'] ?? $selectedPost['title'] }}" class="h-64 w-full border-b border-outline-variant object-cover sm:h-80">
+                        <img src="{{ $selectedPost['image'] }}" alt="{{ $selectedPost['image_alt'] ?? $selectedPost['title'] }}" class="h-64 w-full border-b border-outline-variant object-cover sm:h-80">
                     @else
                         <div class="flex h-48 w-full items-center justify-center border-b border-outline-variant bg-primary-container text-on-primary-container">
                             <span class="material-symbols-outlined text-[56px]" aria-hidden="true">newspaper</span>
